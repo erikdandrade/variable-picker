@@ -1,0 +1,51 @@
+// ─── Colors ───────────────────────────────────────────────────────────────────
+$color-neutral-0:   #ffffff;
+$color-neutral-50:  #f7f6f6;
+$color-neutral-100: #efefef;
+$color-neutral-200: #e0e0e0;
+$color-neutral-300: #c2c2c2;
+$color-neutral-400: #a3a3a3;
+$color-neutral-500: #898989;
+$color-neutral-600: #6b6b6b;
+$color-neutral-700: #474747;
+$color-neutral-800: #333333;
+$color-neutral-900: #171717;
+
+$color-green-50:  #e8fcf3;
+$color-green-500: #18c36d;
+$color-green-600: #16b163;
+$color-green-700: #118a4d;
+
+$color-blue-400: #3888ff;
+$color-blue-500: #1d76fc;
+
+$color-purple-500: #6c3fc7;
+
+// ─── Spacing ──────────────────────────────────────────────────────────────────
+$space-050: 4px;
+$space-100: 8px;
+$space-150: 12px;
+$space-200: 16px;
+$space-300: 24px;
+
+// ─── Border radius ────────────────────────────────────────────────────────────
+$radius-025: 2px;
+$radius-050: 4px;
+$radius-075: 6px;
+$radius-100: 8px;
+$radius-150: 12px;
+
+// ─── Shadows ──────────────────────────────────────────────────────────────────
+$shadow-overlay: 0 0 0 1px rgba(0, 0, 0, 0.10),
+                 0 24px 48px 0 rgba(0, 0, 0, 0.03),
+                 0 10px 18px 0 rgba(0, 0, 0, 0.03),
+                 0 5px 8px 0 rgba(0, 0, 0, 0.04),
+                 0 2px 4px 0 rgba(0, 0, 0, 0.04);
+
+// ─── Typography ───────────────────────────────────────────────────────────────
+$font-family-primary: 'Inter', sans-serif;
+$font-weight-regular:  400;
+$font-weight-medium:   500;
+$font-weight-semibold: 600;
+$font-caption: 12px;
+$font-body:    14px;

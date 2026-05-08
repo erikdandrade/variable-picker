@@ -1,0 +1,544 @@
+@import 'tokens';
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  color: $color-neutral-800;
+  background: $color-neutral-0;
+  -webkit-font-smoothing: antialiased;
+}
+
+// ─── Page layout ────────────────────────────────────────────────────────────
+.sandbox-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 24px;
+  background: $color-neutral-0;
+}
+
+.sandbox-container {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: $space-300;
+}
+
+.sandbox-title {
+  font-size: 11px;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $color-neutral-400;
+}
+
+// ─── Message Input ───────────────────────────────────────────────────────────
+.msg-field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-100;
+  position: relative;
+}
+
+.msg-field__label {
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-600;
+}
+
+.msg-field__editor-wrap {
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-100;
+  overflow: visible;
+  background: $color-neutral-0;
+  transition: border-color 0.15s ease;
+
+  &:focus-within {
+    border-color: $color-green-500;
+    box-shadow: 0 0 0 3px rgba($color-green-500, 0.12);
+  }
+}
+
+.msg-field__editor {
+  min-height: 100px;
+  padding: $space-200;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  color: $color-neutral-800;
+  line-height: 1.6;
+  outline: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: text;
+
+  &:empty::before {
+    content: attr(data-placeholder);
+    color: $color-neutral-400;
+    pointer-events: none;
+  }
+}
+
+.msg-field__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-100 $space-200;
+  border-top: 1px solid $color-neutral-100;
+}
+
+.msg-field__counter {
+  font-size: $font-caption;
+  color: $color-neutral-400;
+
+  strong {
+    font-weight: $font-weight-medium;
+    color: $color-neutral-600;
+  }
+}
+
+.msg-field__add-var {
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  color: $color-blue-400;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+
+  &:hover { color: $color-blue-500; }
+}
+
+// ─── AI Suggestions bar ───────────────────────────────────────────────────────
+.ai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-100 $space-200;
+  background: #f5f0ff;
+  border-radius: $radius-100;
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: $space-100;
+    font-size: $font-caption;
+    font-weight: $font-weight-medium;
+    color: $color-neutral-700;
+
+    .fa-wand-magic-sparkles { color: $color-purple-500; }
+  }
+
+  &__btn {
+    font-size: $font-caption;
+    font-weight: $font-weight-medium;
+    color: $color-neutral-600;
+    background: $color-neutral-0;
+    border: 1px solid $color-neutral-200;
+    border-radius: $radius-050;
+    padding: 2px $space-100;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+
+    &:hover { border-color: $color-neutral-400; }
+  }
+}
+
+// ─── Variable chip (inline in editor) ─────────────────────────────────────────
+.var-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid $color-green-600;
+  border-radius: $radius-025;
+  padding: 0 $space-050;
+  font-size: $font-body;
+  font-family: $font-family-primary;
+  color: $color-green-600;
+  font-weight: $font-weight-medium;
+  line-height: 1.4;
+  cursor: pointer;
+  background: rgba($color-green-500, 0.04);
+  transition: background 0.15s ease;
+  user-select: none;
+  vertical-align: baseline;
+
+  &:hover {
+    background: rgba($color-green-500, 0.1);
+  }
+}
+
+// ─── Picker panel ─────────────────────────────────────────────────────────────
+.picker {
+  position: fixed;
+  width: 282px;
+  background: $color-neutral-0;
+  border-radius: $radius-150;
+  box-shadow: $shadow-overlay;
+  overflow: hidden;
+  z-index: 9999;
+  display: none;
+
+  &.is-open { display: block; }
+  &.picker--list { height: 400px; }
+}
+
+@keyframes picker-slide-in-right {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes picker-slide-in-left {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.picker__view {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+
+  &.is-active { display: flex; }
+  &.is-active.slide-forward { animation: picker-slide-in-right 0.18s ease-out; }
+  &.is-active.slide-back    { animation: picker-slide-in-left 0.18s ease-out; }
+}
+
+// ─── Picker header (back nav) ─────────────────────────────────────────────────
+.picker__back {
+  display: flex;
+  align-items: center;
+  gap: $space-100;
+  padding: $space-150 $space-200;
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-600;
+  cursor: pointer;
+  border-bottom: 1px solid $color-neutral-100;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  width: 100%;
+  text-align: left;
+  transition: background 0.12s ease;
+  flex-shrink: 0;
+
+  &:hover { background: $color-neutral-50; }
+  i { font-size: 10px; color: $color-neutral-400; }
+}
+
+// ─── Search input ─────────────────────────────────────────────────────────────
+.picker__search {
+  display: flex;
+  align-items: center;
+  gap: $space-100;
+  padding: $space-150 $space-200;
+  border-bottom: 1px solid $color-neutral-100;
+  flex-shrink: 0;
+
+  i { color: $color-neutral-400; font-size: 13px; flex-shrink: 0; }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: $font-family-primary;
+    font-size: $font-body;
+    color: $color-neutral-800;
+    background: none;
+
+    &::placeholder { color: $color-neutral-400; }
+  }
+
+  &.is-focused {
+    border-bottom-color: $color-green-500;
+    box-shadow: 0 2px 0 0 $color-green-500;
+  }
+}
+
+// ─── Scrollable list ──────────────────────────────────────────────────────────
+.picker__list {
+  padding: $space-050 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: $color-neutral-0; }
+  &::-webkit-scrollbar-thumb { background: $color-neutral-300; border-radius: 2px; }
+  &::-webkit-scrollbar-thumb:hover { background: $color-neutral-400; }
+}
+
+// ─── List item ────────────────────────────────────────────────────────────────
+.picker__item {
+  display: flex;
+  align-items: center;
+  gap: $space-150;
+  padding: $space-100 $space-200;
+  cursor: pointer;
+  transition: background 0.1s ease;
+
+  &:hover { background: $color-neutral-50; }
+
+  &__icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: $color-neutral-400;
+    font-size: 13px;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: $font-body;
+    font-weight: $font-weight-medium;
+    color: $color-neutral-800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__sub {
+    font-size: $font-caption;
+    color: $color-neutral-400;
+    margin-top: 1px;
+  }
+
+  &__arrow {
+    color: $color-neutral-300;
+    font-size: 11px;
+  }
+}
+
+// ─── Variable detail view ─────────────────────────────────────────────────────
+.picker__detail {
+  padding: $space-200;
+  display: flex;
+  flex-direction: column;
+  gap: $space-200;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.picker__detail-name {
+  font-size: $font-body;
+  font-weight: $font-weight-semibold;
+  color: $color-neutral-800;
+}
+
+.picker__detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-050;
+}
+
+.picker__detail-label {
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-600;
+}
+
+.picker__detail-input {
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-050;
+  padding: $space-100 $space-150;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  color: $color-neutral-800;
+  outline: none;
+  width: 100%;
+  background: $color-neutral-0;
+  transition: border-color 0.15s ease;
+
+  &::placeholder { color: $color-neutral-300; }
+
+  &:focus {
+    border-color: $color-green-500;
+    box-shadow: 0 0 0 2px rgba($color-green-500, 0.1);
+  }
+}
+
+.picker__var-name-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-050;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+  background: $color-neutral-0;
+
+  &:focus-within {
+    border-color: $color-green-500;
+    box-shadow: 0 0 0 2px rgba($color-green-500, 0.1);
+  }
+
+  span {
+    padding: $space-100 $space-100;
+    color: $color-neutral-400;
+    font-size: $font-body;
+    font-weight: $font-weight-regular;
+    flex-shrink: 0;
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: $font-family-primary;
+    font-size: $font-body;
+    color: $color-neutral-800;
+    background: none;
+    padding: $space-100 0;
+
+    &::placeholder { color: $color-neutral-300; }
+  }
+}
+
+// ─── CTA Button ───────────────────────────────────────────────────────────────
+.picker__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: $space-150;
+  border-radius: $radius-100;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease;
+
+  &--primary {
+    background: $color-green-500;
+    color: $color-neutral-0;
+
+    &:hover { background: $color-green-600; }
+    &:active { background: $color-green-700; }
+  }
+
+  &--ghost {
+    background: $color-neutral-0;
+    color: $color-neutral-700;
+    border: 1px solid $color-neutral-200;
+
+    &:hover { background: $color-neutral-50; border-color: $color-neutral-300; }
+  }
+}
+
+// ─── Empty / No results ───────────────────────────────────────────────────────
+.picker__empty {
+  padding: $space-200;
+  display: flex;
+  flex-direction: column;
+  gap: $space-200;
+
+  &__msg {
+    font-size: $font-body;
+    color: $color-neutral-500;
+    padding: $space-050 0;
+  }
+}
+
+// ─── My Variables list ────────────────────────────────────────────────────────
+.picker__item--mine {
+  border-radius: $radius-150;
+  padding: $space-100;
+
+  .picker__item__icon {
+    width: 24px;
+    height: 24px;
+    background: $color-neutral-50;
+    border-radius: $radius-075;
+    font-size: 14px;
+    color: $color-neutral-600;
+  }
+
+  .picker__item__name {
+    font-size: $font-caption;
+    line-height: 14px;
+    color: $color-neutral-900;
+  }
+
+  .picker__item__sub {
+    font-size: $font-caption;
+    line-height: 16px;
+    margin-top: 0;
+  }
+}
+
+// ─── My Variables empty state ─────────────────────────────────────────────────
+.picker__mine-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-100;
+  padding: $space-300 $space-200 $space-200;
+  text-align: center;
+  flex: 1;
+
+  &__icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $color-neutral-50;
+    border-radius: $radius-100;
+    color: $color-neutral-300;
+    font-size: 16px;
+  }
+
+  &__msg {
+    font-size: $font-caption;
+    color: $color-neutral-400;
+    line-height: 16px;
+  }
+}
+
+// ─── My Variables footer ──────────────────────────────────────────────────────
+.picker__my-footer {
+  padding: $space-100;
+  flex-shrink: 0;
+  border-top: 1px solid $color-neutral-100;
+}
+
+.picker__cta--new-var {
+  height: 32px;
+  padding: 0 $space-100;
+  border-radius: $radius-075;
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  font-family: $font-family-primary;
+  background: $color-neutral-0;
+  color: $color-neutral-900;
+  border: 1px solid $color-neutral-200;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+
+  &:hover { background: $color-neutral-50; border-color: $color-neutral-300; }
+  &:active { background: $color-neutral-100; }
+}
