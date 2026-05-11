@@ -158,23 +158,31 @@ html, body {
 // ─── Variable chip (inline in editor) ─────────────────────────────────────────
 .var-chip {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
-  border: 1.5px solid $color-green-600;
-  border-radius: $radius-025;
-  padding: 0 $space-050;
-  font-size: $font-body;
+  justify-content: center;
+  padding: 2px;
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-050;
+  background: transparent;
   font-family: $font-family-primary;
-  color: $color-green-600;
   font-weight: $font-weight-medium;
-  line-height: 1.4;
+  font-size: $font-caption;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: $color-neutral-900;
+  white-space: nowrap;
   cursor: pointer;
-  background: rgba($color-green-500, 0.04);
-  transition: background 0.15s ease;
   user-select: none;
   vertical-align: baseline;
+  transition: border-color 120ms ease;
 
   &:hover {
-    background: rgba($color-green-500, 0.1);
+    border-color: $color-neutral-300;
+  }
+
+  &.is-selected {
+    border-color: $color-green-selected;
   }
 }
 

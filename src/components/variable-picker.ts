@@ -35,43 +35,56 @@ export class VariablePicker {
     this.bindGlobalClose();
   }
 
-  open(fromChip?: HTMLElement, existingVarId?: string): void {
+  open(fromChip?: HTMLElement, existingVarId?: string, caretRect?: DOMRect): void {
     this.history = [];
     this.slideDirection = null;
     if (fromChip && existingVarId) {
       const variable = VARIABLES.find(v => v.id === existingVarId);
       if (variable) {
+        fromChip.classList.add('is-selected');
         this.state = { view: 'detail', selectedVariable: variable, isUpdateMode: true, editingChip: fromChip };
         this.render();
-        this.show();
+        this.show(fromChip);
         return;
       }
     }
     this.state = { view: 'root', searchQuery: '' };
     this.render();
-    this.show();
+    this.show(caretRect ?? this.triggerEl);
   }
 
   close(): void {
     this.el.classList.remove('is-open');
+    if (this.state.editingChip) {
+      this.state.editingChip.classList.remove('is-selected');
+    }
     this.state = { view: 'root', searchQuery: '' };
     this.history = [];
   }
 
-  private show(): void {
+  private show(anchor: HTMLElement | DOMRect): void {
     this.el.classList.add('is-open');
-    this.positionNear(this.triggerEl);
+    this.positionNear(anchor);
   }
 
-  private positionNear(button: HTMLElement): void {
-    const rect = button.getBoundingClientRect();
+  private positionNear(anchor: HTMLElement | DOMRect): void {
+    const rect = anchor instanceof DOMRect ? anchor : anchor.getBoundingClientRect();
     const pickerWidth = 282;
     const pickerHeight = 400;
     const gap = 8;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    let left = rect.right - pickerWidth;
+    const isButton = anchor instanceof HTMLElement && !anchor.classList.contains('var-chip');
+
+    let left: number;
+    if (isButton) {
+      // Right-align to the button (original behaviour)
+      left = rect.right - pickerWidth;
+    } else {
+      // Left-align to the chip or caret
+      left = rect.left;
+    }
     left = Math.max(gap, Math.min(left, vw - pickerWidth - gap));
     this.el.style.left = `${left}px`;
 

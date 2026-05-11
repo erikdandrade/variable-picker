@@ -105,7 +105,7 @@ export function createMessageInput(container: HTMLElement): void {
     if (e.key === '{') {
       e.preventDefault();
       saveSelection();
-      picker.open();
+      picker.open(undefined, undefined, getCaretRect());
     }
   });
 
@@ -117,6 +117,20 @@ export function createMessageInput(container: HTMLElement): void {
     saveSelection();
     picker.open();
   });
+
+  // ── Caret position ────────────────────────────────────────────────────────
+  function getCaretRect(): DOMRect | undefined {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return undefined;
+    const range = sel.getRangeAt(0).cloneRange();
+    range.collapse(true);
+    const probe = document.createElement('span');
+    probe.textContent = '​';
+    range.insertNode(probe);
+    const rect = probe.getBoundingClientRect();
+    probe.parentNode?.removeChild(probe);
+    return rect;
+  }
 
   // ── Character counter ─────────────────────────────────────────────────────
   function updateCounter(): void {
