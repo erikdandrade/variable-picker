@@ -16,6 +16,8 @@ $color-green-500:      #18c36d;
 $color-green-600:      #16b163;
 $color-green-700:      #118a4d;
 $color-green-selected: #19b868;
+$color-green-subtle:   #e8fcf3; // brand/subtle pill background
+$color-green-success:  #107a44; // success text on subtle pill
 
 $color-blue-400: #3888ff;
 $color-blue-500: #1d76fc;
@@ -23,6 +25,7 @@ $color-blue-500: #1d76fc;
 $color-purple-500: #6c3fc7;
 
 // ─── Spacing ──────────────────────────────────────────────────────────────────
+$space-025: 2px;
 $space-050: 4px;
 $space-100: 8px;
 $space-150: 12px;
@@ -35,6 +38,7 @@ $radius-050: 4px;
 $radius-075: 6px;
 $radius-100: 8px;
 $radius-150: 12px;
+$radius-200: 16px;
 
 // ─── Shadows ──────────────────────────────────────────────────────────────────
 $shadow-overlay: 0 0 0 1px rgba(0, 0, 0, 0.10),

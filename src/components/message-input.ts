@@ -1,32 +1,35 @@
-import { VariablePicker, Variable } from './variable-picker';
-
-const MAX_CHARS = 160;
+import { ToolPicker, Tool, Flow } from './tool-picker';
 
 export function createMessageInput(container: HTMLElement): void {
   // ── Build DOM ────────────────────────────────────────────────────────────
   container.innerHTML = `
     <div class="msg-field">
-      <span class="msg-field__label">Message</span>
-      <div class="msg-field__editor-wrap">
+      <span class="msg-field__label">Instruction</span>
+      <div class="msg-field__field">
         <div
           class="msg-field__editor"
           contenteditable="true"
-          data-placeholder="Type your message…"
+          data-placeholder="Type an instruction, / to add a tool…"
         ></div>
-        <div class="msg-field__footer">
-          <span class="msg-field__counter"><strong>0</strong>/${MAX_CHARS} message characters</span>
-          <button class="msg-field__add-var">Add variable</button>
-        </div>
+        <button class="msg-field__hint" type="button">/ to add tool</button>
+        <button class="msg-field__add" type="button">Add</button>
       </div>
       <div class="picker"></div>
+      <div class="rules" hidden>
+        <span class="rules__label">Rules added</span>
+        <div class="rules__list"></div>
+      </div>
     </div>
   `;
 
   const field = container.querySelector<HTMLElement>('.msg-field')!;
+  const fieldRow = field.querySelector<HTMLElement>('.msg-field__field')!;
   const editor = field.querySelector<HTMLElement>('.msg-field__editor')!;
-  const counter = field.querySelector<HTMLElement>('.msg-field__counter strong')!;
-  const addVarBtn = field.querySelector<HTMLButtonElement>('.msg-field__add-var')!;
+  const hintBtn = field.querySelector<HTMLButtonElement>('.msg-field__hint')!;
+  const addBtn = field.querySelector<HTMLButtonElement>('.msg-field__add')!;
   const pickerEl = field.querySelector<HTMLElement>('.picker')!;
+  const rulesSection = field.querySelector<HTMLElement>('.rules')!;
+  const rulesList = field.querySelector<HTMLElement>('.rules__list')!;
 
   let savedRange: Range | null = null;
 
@@ -40,31 +43,27 @@ export function createMessageInput(container: HTMLElement): void {
     }
   }
 
-  // ── Variable Picker ───────────────────────────────────────────────────────
-  const picker = new VariablePicker(pickerEl, addVarBtn, insertVariable);
+  // ── Tool Picker ────────────────────────────────────────────────────────────
+  const picker = new ToolPicker(pickerEl, hintBtn, insertTool);
 
-  // ── Insert / update variable chip ─────────────────────────────────────────
-  function insertVariable(variable: Variable, existingChip?: HTMLElement): void {
-    if (existingChip) {
-      existingChip.querySelector('span')!.textContent = variable.placeholder;
-      existingChip.dataset.varId = variable.id;
-    } else {
-      const chip = createChip(variable);
-      insertAtCaret(chip);
-    }
-    updateCounter();
+  // ── Insert tool pill ──────────────────────────────────────────────────────
+  function insertTool(tool: Tool, flow?: Flow): void {
+    const chip = createChip(tool, flow);
+    insertAtCaret(chip);
+    syncControls();
   }
 
-  function createChip(variable: Variable): HTMLElement {
+  function createChip(tool: Tool, flow?: Flow): HTMLElement {
     const chip = document.createElement('span');
-    chip.className = 'var-chip';
+    chip.className = 'tool-chip';
     chip.contentEditable = 'false';
-    chip.dataset.varId = variable.id;
-    chip.innerHTML = `<span>${variable.placeholder}</span>`;
-    chip.addEventListener('click', (e) => {
-      e.stopPropagation();
-      picker.open(chip, variable.id);
-    });
+    chip.dataset.toolId = tool.id;
+    if (flow) {
+      chip.dataset.flowId = flow.id;
+      chip.textContent = `Execute flow (${flow.name})`;
+    } else {
+      chip.textContent = tool.name;
+    }
     return chip;
   }
 
@@ -97,25 +96,80 @@ export function createMessageInput(container: HTMLElement): void {
     range.collapse(true);
     sel.removeAllRanges();
     sel.addRange(range);
-    updateCounter();
   }
 
-  // ── Typing `{` triggers picker ───────────────────────────────────────────
+  // ── Compose → commit ────────────────────────────────────────────────────────
+  function composedText(): string {
+    // Tool pills flatten to their plain text (the tool name); free text stays.
+    return (editor.textContent ?? '').replace(/​/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function hasContent(): boolean {
+    return composedText().length > 0;
+  }
+
+  function syncControls(): void {
+    fieldRow.classList.toggle('has-content', hasContent());
+  }
+
+  function commitRule(): void {
+    const text = composedText();
+    if (!text) return;
+    addRule(text);
+    editor.innerHTML = '';
+    syncControls();
+    editor.focus();
+  }
+
+  function addRule(text: string): void {
+    const rule = document.createElement('div');
+    rule.className = 'rule';
+
+    const span = document.createElement('span');
+    span.className = 'rule__text';
+    span.textContent = text;
+
+    const remove = document.createElement('button');
+    remove.className = 'rule__remove';
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Remove rule');
+    remove.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    remove.addEventListener('click', () => {
+      rule.remove();
+      if (!rulesList.children.length) rulesSection.hidden = true;
+    });
+
+    rule.append(span, remove);
+    rulesList.appendChild(rule);
+    rulesSection.hidden = false;
+  }
+
+  // ── Typing `/` triggers picker; Enter commits; stay single-line ─────────────
   editor.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === '{') {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitRule();
+      return;
+    }
+    if (e.key === '/') {
       e.preventDefault();
       saveSelection();
-      picker.open(undefined, undefined, getCaretRect());
+      picker.open(getCaretRect());
     }
   });
 
-  editor.addEventListener('input', updateCounter);
+  editor.addEventListener('input', syncControls);
 
-  // ── Add variable button ────────────────────────────────────────────────────
-  addVarBtn.addEventListener('click', (e) => {
+  // ── Controls ────────────────────────────────────────────────────────────────
+  hintBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     saveSelection();
     picker.open();
+  });
+
+  addBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    commitRule();
   });
 
   // ── Caret position ────────────────────────────────────────────────────────
@@ -132,27 +186,5 @@ export function createMessageInput(container: HTMLElement): void {
     return rect;
   }
 
-  // ── Character counter ─────────────────────────────────────────────────────
-  function updateCounter(): void {
-    const text = getPlainText(editor);
-    const len = Math.min(text.length, MAX_CHARS);
-    counter.textContent = String(len);
-    counter.style.color = len >= MAX_CHARS * 0.9 ? 'var(--color-alert, #c9312c)' : '';
-  }
-
-  function getPlainText(el: HTMLElement): string {
-    let text = '';
-    el.childNodes.forEach(node => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        text += node.textContent ?? '';
-      } else if ((node as HTMLElement).classList?.contains('var-chip')) {
-        text += (node as HTMLElement).querySelector('span')?.textContent ?? '';
-      } else {
-        text += getPlainText(node as HTMLElement);
-      }
-    });
-    return text;
-  }
-
-  updateCounter();
+  syncControls();
 }
