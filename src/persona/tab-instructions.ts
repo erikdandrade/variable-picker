@@ -73,7 +73,9 @@ export function createInstructionsTab(): HTMLElement {
   const rules = inputMount.querySelector('.rules');
   rules?.parentElement?.insertBefore(suggestions, rules);
 
-  PREADDED_INSTRUCTIONS.forEach(t => input.addInstruction(t));
+  // Seed in reverse: each addInstruction prepends (newest-first), so reversing
+  // keeps the pre-added items displayed in their written order.
+  [...PREADDED_INSTRUCTIONS].reverse().forEach(t => input.addInstruction(t));
 
   // ── Guardrails ──────────────────────────────────────────────────────────────
   root.appendChild(buildGuardrails());

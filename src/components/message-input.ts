@@ -206,7 +206,7 @@ export function createMessageInput(
     });
 
     rule.append(span, remove);
-    rulesList.appendChild(rule);
+    rulesList.prepend(rule); // newest instruction first
     rulesSection.hidden = false;
   }
 
