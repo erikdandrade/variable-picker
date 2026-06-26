@@ -1,22 +1,48 @@
 import { ToolPicker, Tool, Flow } from './tool-picker';
 
-export function createMessageInput(container: HTMLElement): void {
+export interface MessageInputOptions {
+  /** Field label above the editor. */
+  label?: string;
+  /** Placeholder shown in the empty editor. */
+  placeholder?: string;
+  /** Text of the inline hint button (also opens the picker). */
+  hint?: string;
+  /** Label above the committed-items list. */
+  rulesLabel?: string;
+}
+
+export interface MessageInputHandle {
+  /** Commit a piece of text as an item in the list (used by suggestions). */
+  addInstruction(text: string): void;
+}
+
+export function createMessageInput(
+  container: HTMLElement,
+  options: MessageInputOptions = {}
+): MessageInputHandle {
+  const {
+    label = 'Instruction',
+    placeholder = 'Type an instruction, / to add a tool…',
+    hint = '/ to add tool',
+    rulesLabel = 'Rules added',
+  } = options;
+
   // ── Build DOM ────────────────────────────────────────────────────────────
   container.innerHTML = `
     <div class="msg-field">
-      <span class="msg-field__label">Instruction</span>
+      <span class="msg-field__label">${label}</span>
       <div class="msg-field__field">
         <div
           class="msg-field__editor"
           contenteditable="true"
-          data-placeholder="Type an instruction, / to add a tool…"
+          data-placeholder="${placeholder}"
         ></div>
-        <button class="msg-field__hint" type="button">/ to add tool</button>
+        <button class="msg-field__hint" type="button">${hint}</button>
         <button class="msg-field__add" type="button">Add</button>
       </div>
       <div class="picker"></div>
       <div class="rules" hidden>
-        <span class="rules__label">Rules added</span>
+        <span class="rules__label">${rulesLabel}</span>
         <div class="rules__list"></div>
       </div>
     </div>
@@ -187,4 +213,11 @@ export function createMessageInput(container: HTMLElement): void {
   }
 
   syncControls();
+
+  return {
+    addInstruction(text: string): void {
+      const trimmed = text.trim();
+      if (trimmed) addRule(trimmed);
+    },
+  };
 }

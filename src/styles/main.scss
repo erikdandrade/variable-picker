@@ -43,6 +43,508 @@ html, body {
   color: $color-neutral-400;
 }
 
+.sandbox-link {
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  color: $color-green-success;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Setup Persona screen (Focus Mode → Full Width)
+// ════════════════════════════════════════════════════════════════════════════
+
+.persona {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $color-neutral-50; // surface/sunken/default
+}
+
+// ─── Stepper header ───────────────────────────────────────────────────────────
+.persona__stepper {
+  flex-shrink: 0;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 $space-400;
+  background: $color-neutral-0;
+  border-bottom: 1px solid $color-neutral-200;
+}
+
+.persona__back {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-100;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  i { font-size: 13px; color: $color-neutral-900; }
+  &:hover { color: $color-neutral-700; }
+}
+
+.persona__actions {
+  display: flex;
+  align-items: center;
+  gap: $space-100;
+}
+
+.persona__train {
+  color: $color-neutral-500; // appears inactive in the design
+}
+
+// ─── Body + content column ────────────────────────────────────────────────────
+.persona__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.persona__content {
+  max-width: 776px;
+  margin: 0 auto;
+  padding: $space-400 $space-400 $space-600;
+  display: flex;
+  flex-direction: column;
+  gap: $space-300;
+}
+
+.persona__title {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+}
+
+// ─── Tabs ───────────────────────────────────────────────────────────────────
+.persona-tabs {
+  display: flex;
+  gap: $space-300;
+  border-bottom: 1px solid $color-neutral-200;
+}
+
+.persona-tab {
+  position: relative;
+  padding: $space-100 0;
+  margin-bottom: -1px;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-600;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.12s ease;
+
+  &:hover { color: $color-neutral-900; }
+
+  &.is-active {
+    color: $color-neutral-900;
+    border-bottom-color: $color-green-selected;
+  }
+}
+
+// ─── uni-box container ──────────────────────────────────────────────────────
+.uni-box {
+  background: $color-neutral-0; // surface/default
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-150;
+}
+
+.uni-box-content {
+  padding: $space-300;
+}
+
+// ─── Shared buttons ───────────────────────────────────────────────────────────
+.uni-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-100;
+  height: 40px;
+  padding: 0 $space-200;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  font-weight: $font-weight-medium;
+  border-radius: $radius-075;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease;
+
+  i { font-size: 13px; }
+}
+
+.uni-btn--secondary {
+  color: $color-neutral-900;
+  background: $color-neutral-0;
+  border: 1px solid $color-neutral-200;
+
+  &:hover { background: $color-neutral-50; border-color: $color-neutral-300; }
+  &:active { background: $color-neutral-100; }
+}
+
+// ─── Shared form controls ─────────────────────────────────────────────────────
+.uni-input {
+  height: 40px;
+  padding: 0 $space-150;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  line-height: 20px;
+  color: $color-neutral-900;
+  background: $color-neutral-0;
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-100;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &::placeholder { color: $color-neutral-500; }
+  &:focus {
+    border-color: $color-green-500;
+    box-shadow: 0 0 0 3px rgba($color-green-500, 0.12);
+  }
+}
+
+.uni-textarea {
+  width: 100%;
+  padding: $space-150;
+  font-family: $font-family-primary;
+  font-size: $font-body;
+  line-height: 20px;
+  color: $color-neutral-900;
+  background: $color-neutral-0;
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-100;
+  outline: none;
+  resize: vertical;
+  white-space: pre-wrap;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &::placeholder { color: $color-neutral-500; }
+  &:focus {
+    border-color: $color-green-500;
+    box-shadow: 0 0 0 3px rgba($color-green-500, 0.12);
+  }
+}
+
+// ─── Instructions tab ─────────────────────────────────────────────────────────
+.instr {
+  display: flex;
+  flex-direction: column;
+  gap: $space-400;
+}
+
+.instr__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-200;
+}
+
+.instr__head-title {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+}
+
+.instr__field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-100;
+}
+
+.instr__field-label {
+  font-size: $font-body;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+}
+
+.instr__section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-150;
+}
+
+.instr__section-title {
+  font-size: $font-body;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+}
+
+.instr__section-desc {
+  font-size: $font-body;
+  line-height: 20px;
+  color: $color-neutral-600;
+  margin-top: -$space-100;
+}
+
+.instr__rules-label { margin-top: $space-100; }
+
+// Suggestions
+.instr__suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: $space-100;
+  margin-top: $space-100;
+}
+
+.instr__suggestions-label {
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-600;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: $space-100;
+  min-height: 40px;
+  padding: $space-050 $space-050 $space-050 $space-150;
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-100;
+  background: $color-neutral-0;
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    font-size: $font-body;
+    line-height: 20px;
+    color: $color-neutral-900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__add {
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 $space-150;
+  }
+}
+
+// Guardrails
+.guardrail-input {
+  display: flex;
+  gap: $space-100;
+
+  .uni-input { flex: 1; min-width: 0; }
+}
+
+.guardrail-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-100;
+}
+
+.guardrail {
+  display: flex;
+  align-items: center;
+  gap: $space-100;
+  min-height: 40px;
+  padding: $space-050 $space-150;
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-100;
+  background: $color-neutral-0;
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    font-size: $font-body;
+    line-height: 20px;
+    color: $color-neutral-900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__remove {
+    flex-shrink: 0;
+    font-family: $font-family-primary;
+    font-size: $font-body;
+    font-weight: $font-weight-medium;
+    color: #c9312c; // icon/danger tone for destructive text action
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: $space-050 $space-100;
+
+    &:hover { color: #ae2924; }
+  }
+}
+
+// ─── Connections tab ──────────────────────────────────────────────────────────
+.conn {
+  display: flex;
+  flex-direction: column;
+  gap: $space-300;
+}
+
+.conn__title {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+}
+
+.conn__desc {
+  margin-top: $space-050;
+  font-size: $font-body;
+  line-height: 20px;
+  color: $color-neutral-600;
+}
+
+.conn__list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-150;
+}
+
+.conn-card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-150;
+  padding: $space-200;
+  border: 1px solid $color-neutral-200;
+  border-radius: $radius-100;
+  background: $color-neutral-0;
+}
+
+.conn-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-200;
+}
+
+.conn-card__title {
+  display: flex;
+  align-items: center;
+  gap: $space-100;
+}
+
+.conn-card__logo {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img { width: 100%; height: 100%; object-fit: contain; display: block; }
+}
+
+.conn-card__name {
+  font-size: $font-body;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+}
+
+.conn-card__tagline {
+  font-size: $font-body;
+  line-height: 20px;
+  color: $color-neutral-600;
+}
+
+.conn-card__tools-label {
+  font-size: $font-caption;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-600;
+}
+
+.conn-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-100;
+}
+
+.uni-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 $space-100;
+  font-size: $font-caption;
+  line-height: 16px;
+  color: $color-neutral-700;
+  background: $color-neutral-50;
+  border-radius: $radius-050;
+  white-space: nowrap;
+}
+
+// ─── Toggle switch ────────────────────────────────────────────────────────────
+.uni-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: $color-neutral-300;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &__knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: $color-neutral-0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s ease;
+  }
+
+  &.is-on {
+    background: $color-green-400;
+    .uni-toggle__knob { transform: translateX(16px); }
+  }
+
+  &:focus-visible { outline: 2px solid $color-green-selected; outline-offset: 2px; }
+}
+
+// ─── Stub tabs (Knowledge / Settings) ───────────────────────────────────────
+.stub {
+  display: flex;
+  flex-direction: column;
+  gap: $space-100;
+}
+
+.stub__title {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: $font-weight-medium;
+  color: $color-neutral-900;
+}
+
+.stub__desc {
+  font-size: $font-body;
+  line-height: 20px;
+  color: $color-neutral-600;
+}
+
+.stub__placeholder {
+  display: flex;
+  align-items: center;
+  gap: $space-100;
+  margin-top: $space-200;
+  padding: $space-400;
+  border: 1px dashed $color-neutral-200;
+  border-radius: $radius-100;
+  color: $color-neutral-500;
+  font-size: $font-body;
+
+  i { font-size: 16px; }
+}
+
 // ─── Message / instruction input (single line) ───────────────────────────────
 .msg-field {
   display: flex;
@@ -55,6 +557,8 @@ html, body {
   font-size: $font-caption;
   font-weight: $font-weight-medium;
   color: $color-neutral-600;
+
+  &:empty { display: none; } // Behavioral Instructions renders its own section title
 }
 
 .msg-field__field {

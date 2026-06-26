@@ -1,7 +1,7 @@
 import './styles/main.scss';
-import { createMessageInput } from './components/message-input';
+import { createSetupPersona } from './persona/setup-persona';
 
 document.addEventListener('DOMContentLoaded', () => {
-  const mount = document.getElementById('message-input-mount');
-  if (mount) createMessageInput(mount);
+  const mount = document.getElementById('app');
+  if (mount) createSetupPersona(mount);
 });

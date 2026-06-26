@@ -9,6 +9,8 @@ export interface Connector {
   name: string;
   /** URL to the connector's brand logo (SVG). */
   logo: string;
+  /** Short one-line description shown on the Connections card. */
+  tagline: string;
 }
 
 export interface Tool {
@@ -29,11 +31,11 @@ export interface Flow {
 
 // ─── Connectors ───────────────────────────────────────────────────────────────
 export const CONNECTORS: Connector[] = [
-  { id: 'flow-studio', name: 'Flow Studio', logo: flowStudioLogo },
-  { id: 'chatbot',     name: 'Chatbot',     logo: chatbotLogo },
-  { id: 'jira',        name: 'Jira',        logo: jiraLogo },
-  { id: 'hubspot',     name: 'Hubspot',     logo: hubspotLogo },
-  { id: 'audience',    name: 'Audience',    logo: audienceLogo },
+  { id: 'flow-studio', name: 'Flow Studio', logo: flowStudioLogo, tagline: 'Trigger automated workflows and processes' },
+  { id: 'chatbot',     name: 'Chatbot',     logo: chatbotLogo,    tagline: 'Trigger conversational subflows and service calls' },
+  { id: 'jira',        name: 'Jira',        logo: jiraLogo,       tagline: 'Trigger conversational subflows and service calls' },
+  { id: 'hubspot',     name: 'Hubspot',     logo: hubspotLogo,    tagline: 'Trigger conversational subflows and service calls' },
+  { id: 'audience',    name: 'Audience',    logo: audienceLogo,   tagline: 'Access customer profile data from CDP' },
 ];
 
 const CONNECTOR_BY_ID = new Map(CONNECTORS.map(c => [c.id, c]));

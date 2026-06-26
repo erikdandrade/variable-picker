@@ -1,4 +1,5 @@
-import { CONNECTORS, TOOLS, toolsForConnector, flowsForTool, type Tool, type Connector, type Flow } from './tool-data';
+import { toolsForConnector, flowsForTool, type Tool, type Connector, type Flow } from './tool-data';
+import { enabledConnectors, enabledTools } from './connector-store';
 export type { Tool, Connector, Flow } from './tool-data';
 
 // ─── Picker class ─────────────────────────────────────────────────────────────
@@ -128,9 +129,17 @@ export class ToolPicker {
       listWrap.innerHTML = '';
       const query = q.toLowerCase().trim();
 
+      // Only connectors enabled on the Connections tab are selectable here.
+      const connectors = enabledConnectors();
+
+      if (connectors.length === 0) {
+        this.renderNoResults(listWrap, 'No connections enabled');
+        return;
+      }
+
       if (query.length > 0) {
-        // Search across all tools (match tool name or connector name)
-        const results = TOOLS.filter(
+        // Search across all enabled tools (match tool name or connector name)
+        const results = enabledTools().filter(
           t => t.name.toLowerCase().includes(query) ||
                t.connectorName.toLowerCase().includes(query)
         );
@@ -140,8 +149,8 @@ export class ToolPicker {
           results.forEach(t => listWrap.appendChild(this.createToolItem(t)));
         }
       } else {
-        // Show connectors
-        CONNECTORS.forEach(c => listWrap.appendChild(this.createConnectorItem(c)));
+        // Show enabled connectors
+        connectors.forEach(c => listWrap.appendChild(this.createConnectorItem(c)));
       }
     };
 
@@ -248,12 +257,12 @@ export class ToolPicker {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
-  private renderNoResults(container: HTMLElement): void {
+  private renderNoResults(container: HTMLElement, message = 'No tools found'): void {
     const wrap = document.createElement('div');
     wrap.className = 'picker__empty';
     const msg = document.createElement('div');
     msg.className = 'picker__empty__msg';
-    msg.textContent = 'No tools found';
+    msg.textContent = message;
     wrap.append(msg);
     container.appendChild(wrap);
   }
