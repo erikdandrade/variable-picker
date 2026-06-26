@@ -711,7 +711,8 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: $space-025 $space-050;
+  gap: $space-050;
+  padding: $space-025 $space-100 $space-025 $space-050;
   border-radius: $radius-200;
   background: $color-green-subtle;
   font-family: $font-family-primary;
@@ -721,7 +722,24 @@ html, body {
   color: $color-green-success;
   white-space: nowrap;
   user-select: none;
-  vertical-align: baseline;
+  vertical-align: middle;
+}
+
+// Tool logo inside the chip — kept in its original brand colors, scaled down.
+.tool-chip__icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
 }
 
 // ─── Picker panel ─────────────────────────────────────────────────────────────

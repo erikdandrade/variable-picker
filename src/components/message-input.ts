@@ -84,12 +84,26 @@ export function createMessageInput(
     chip.className = 'tool-chip';
     chip.contentEditable = 'false';
     chip.dataset.toolId = tool.id;
+
+    // Tool's brand logo, scaled to chip size, so the executed tool is
+    // identifiable both while composing and after the instruction is saved.
+    const icon = document.createElement('span');
+    icon.className = 'tool-chip__icon';
+    const img = document.createElement('img');
+    img.src = tool.logo;
+    img.alt = '';
+    icon.appendChild(img);
+
+    const label = document.createElement('span');
+    label.className = 'tool-chip__label';
     if (flow) {
       chip.dataset.flowId = flow.id;
-      chip.textContent = `Execute flow (${flow.name})`;
+      label.textContent = `Execute flow (${flow.name})`;
     } else {
-      chip.textContent = tool.name;
+      label.textContent = tool.name;
     }
+
+    chip.append(icon, label);
     return chip;
   }
 
@@ -130,6 +144,32 @@ export function createMessageInput(
     return (editor.textContent ?? '').replace(/​/g, '').replace(/\s+/g, ' ').trim();
   }
 
+  // Clone the editor's live content (free text + chips) so a committed
+  // instruction keeps its tool chips — logo included — instead of flattening
+  // everything to plain text.
+  function composedContent(): DocumentFragment {
+    const frag = document.createDocumentFragment();
+    editor.childNodes.forEach(node => frag.appendChild(node.cloneNode(true)));
+
+    frag.childNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        node.textContent = (node.textContent ?? '').replace(/​/g, '');
+      }
+    });
+
+    const trimEdge = (pick: () => ChildNode | null): void => {
+      let edge = pick();
+      while (edge && edge.nodeType === Node.TEXT_NODE && !(edge.textContent ?? '').trim()) {
+        frag.removeChild(edge);
+        edge = pick();
+      }
+    };
+    trimEdge(() => frag.lastChild);
+    trimEdge(() => frag.firstChild);
+
+    return frag;
+  }
+
   function hasContent(): boolean {
     return composedText().length > 0;
   }
@@ -139,21 +179,21 @@ export function createMessageInput(
   }
 
   function commitRule(): void {
-    const text = composedText();
-    if (!text) return;
-    addRule(text);
+    if (!hasContent()) return;
+    addRule(composedContent());
     editor.innerHTML = '';
     syncControls();
     editor.focus();
   }
 
-  function addRule(text: string): void {
+  function addRule(content: string | Node): void {
     const rule = document.createElement('div');
     rule.className = 'rule';
 
     const span = document.createElement('span');
     span.className = 'rule__text';
-    span.textContent = text;
+    if (typeof content === 'string') span.textContent = content;
+    else span.appendChild(content);
 
     const remove = document.createElement('button');
     remove.className = 'rule__remove';
